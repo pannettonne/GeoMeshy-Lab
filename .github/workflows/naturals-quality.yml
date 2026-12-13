@@ -1,0 +1,44 @@
+name: Naturals quality laboratory
+on:
+  push:
+    paths:
+      - '.github/workflows/naturals-quality.yml'
+      - 'viewer/naturals.html'
+      - 'worlds/naturals.rhai'
+      - 'tests/**'
+      - 'tools/setup-3dviz.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned complete 3Dviz skill
+        run: |
+          bash tools/setup-3dviz.sh d077e0e68915c25be8e71d74684d3144fd1c2aca
+          mkdir -p captures
+          find .local/3dviz-pro-max -type f | wc -l > captures/skill-file-count.txt
+          test -f .local/3dviz-pro-max/SKILL.md
+          test -f .local/3dviz-pro-max/scripts/capture.py
+      - name: Build worlds
+        run: bash build-viewer.sh
+      - name: Install browser testing dependencies
+        run: |
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Test actual world
+        run: |
+          python3 -m http.server 8000 --directory site > /tmp/naturals-server.log 2>&1 &
+          node tests/naturals-browser.mjs
+      - name: Save actual captured frames and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: naturals-quality-evidence
+          path: captures/
+          if-no-files-found: warn
