@@ -6,6 +6,8 @@ on:
       - 'worlds/manifests/**'
       - 'tools/generate-world.py'
       - 'tests/world-generator-test.py'
+      - 'tests/discovery-route-browser.mjs'
+      - 'viewer/discovery-route.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,3 +38,18 @@ jobs:
         with:
           name: naturals-valley-world
           path: /tmp/world-output/
+      - name: Prepare interactive preview
+        run: |
+          mkdir -p preview
+          cp viewer/discovery-route.html worlds/manifests/naturals-valley.json /tmp/world-output/naturals-valley.glb preview/
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Play through all stages
+        run: |
+          python3 -m http.server 8000 --directory preview > /tmp/route-server.log 2>&1 &
+          node tests/discovery-route-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: route-browser-evidence
+          path: captures/route/
