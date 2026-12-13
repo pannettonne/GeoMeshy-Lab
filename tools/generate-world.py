@@ -19,7 +19,7 @@ def generate(data):
     lines=[f'const SEED = {seed};', 'fn put(isl,m,x,z,rot,scale) { m.scale(scale).rotate("y",rot).move(x,isl.height(x,z)-0.05,z) }','fn build() {', f' let isl = scenery::island({seed},{radius});']
     for s in stages: lines.append(f' isl.add_flat({s["x"]},{s["z"]},4);')
     for a,b in zip(stages,stages[1:]):
-        mx=(a["x"]+b["x"])/2; mz=(a["z"]+b["z"])/2
+        mx=(a["x"]+b["x"])/2; mz=(a["z"]+b["z"])/2 + (3 if a["x"]<b["x"] else -3)
         lines.append(f' isl.add_path([[{a["x"]},{a["z"]}],[{mx},{mz}],[{b["x"]},{b["z"]}]]);')
     lines.append(' let parts=[isl.ground(),isl.cliffs(),isl.water()];')
     for i,s in enumerate(stages):
