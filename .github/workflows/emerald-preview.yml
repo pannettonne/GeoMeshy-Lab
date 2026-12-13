@@ -1,0 +1,37 @@
+name: Emerald Realm visual QA
+on:
+  push:
+    paths:
+      - 'viewer/discovery-route-v2.html'
+      - 'tools/package-craft-assets.sh'
+      - 'tests/discovery-route-browser.mjs'
+      - '.github/workflows/emerald-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: emerald-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p preview
+          cp viewer/discovery-route-v2.html preview/
+          bash tools/package-craft-assets.sh preview
+          npm install --no-save playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Validate mobile adventure
+        run: |
+          python3 -m http.server 8000 --directory preview > /tmp/emerald.log 2>&1 &
+          ROUTE_URL=http://127.0.0.1:8000/discovery-route-v2.html node tests/discovery-route-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emerald-mobile-evidence
+          path: captures/route/
