@@ -14,3 +14,9 @@ target/release/geomeshy build examples/island/island.rhai --out /tmp/geomeshy-ou
 cd -
 cp /tmp/geomeshy-output/island.png /tmp/geomeshy-output/island.glb site/
 npx --yes @gltf-transform/cli@4.2.1 optimize /tmp/geomeshy-output/island.glb site/optimized.glb --compress meshopt --texture-compress false && mv site/optimized.glb site/island.glb || rm -f site/optimized.glb
+target="$PWD"
+cd /tmp/geomeshy-upstream
+target/release/geomeshy build "$target/worlds/naturals.rhai" --out /tmp/geomeshy-naturals
+cd "$target"
+cp /tmp/geomeshy-naturals/naturals.png /tmp/geomeshy-naturals/naturals.glb site/
+npx --yes @gltf-transform/cli@4.2.1 optimize /tmp/geomeshy-naturals/naturals.glb site/naturals-optimized.glb --compress meshopt --texture-compress false && mv site/naturals-optimized.glb site/naturals.glb || rm -f site/naturals-optimized.glb
