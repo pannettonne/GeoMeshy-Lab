@@ -27,3 +27,5 @@ cp /tmp/geomeshy-valley/naturals-valley.glb /tmp/geomeshy-valley/naturals-valley
 cp worlds/manifests/naturals-valley.json site/
 # Compress geometry without flattening or joining named terrain and landmark meshes.
 npx --yes @gltf-transform/cli@4.2.1 meshopt site/naturals-valley.glb site/naturals-valley-optimized.glb && mv site/naturals-valley-optimized.glb site/naturals-valley.glb || rm -f site/naturals-valley-optimized.glb
+
+bash tools/package-craft-assets.sh site
