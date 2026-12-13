@@ -1,0 +1,32 @@
+{
+  "name": "GeoMeshy Lab · OhMyGame",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {}
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "forwardPorts": [
+    43120,
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "World preview",
+      "onAutoForward": "notify"
+    },
+    "43120": {
+      "label": "OhMyGame Studio",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  }
+}
