@@ -7,6 +7,7 @@ try{
  await page.goto(process.env.ROUTE_URL||'http://127.0.0.1:8000/discovery-route.html');
  await page.waitForFunction(()=>window.__routeState?.().ready);
  await page.screenshot({path:out+'/01-world.png'});
+ const initial=await page.evaluate(()=>window.__routeState());if(initial.crafted!==5)throw Error('Missing 3Dviz landmarks: '+initial.crafted);
  const pins=page.locator('.pin');if(await pins.count()!==5)throw Error('Missing stages');
  for(let i=1;i<5;i++)if(!(await pins.nth(i).isDisabled()))throw Error('Future stage unlocked');
  const correct=[1,0,1,0,0];
