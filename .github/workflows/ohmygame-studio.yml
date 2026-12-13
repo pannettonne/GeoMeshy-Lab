@@ -1,0 +1,49 @@
+name: OhMyGame studio laboratory
+on:
+  push:
+    paths:
+      - '.github/workflows/ohmygame-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: WhiteTowerAI/ohmygame
+          ref: 12f7e671c7db48ec2e55f2d1d1e81435d21e82ed
+          persist-credentials: false
+          path: studio
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.5'
+      - name: Install pinned studio dependencies
+        working-directory: studio
+        run: bun install --frozen-lockfile
+      - name: Prepare official plugins
+        working-directory: studio
+        run: bun run prepare:preinstalled-plugins
+      - name: Build web renderer and daemon
+        working-directory: studio
+        run: bun run build
+      - name: Verify daemon in isolated temporary profile
+        working-directory: studio
+        run: node scripts/test-node-runtime.mjs
+      - name: Save build evidence
+        working-directory: studio
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/upstream-revision.txt
+          node --version > evidence/node-version.txt
+          bun --version > evidence/bun-version.txt
+          printf 'Build and upstream runtime test passed\n' > evidence/result.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ohmygame-build-evidence
+          path: studio/evidence/
