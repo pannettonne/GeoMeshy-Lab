@@ -29,8 +29,8 @@ cd "$root/.local/ohmygame"
 nohup bun run dev >"$logfile" 2>&1 </dev/null 9>&- &
 echo "$!" >"$pidfile"
 for attempt in $(seq 1 60); do
-  if curl -fsS --max-time 3 http://127.0.0.1:43120/ >/dev/null 2>&1 && curl -fsS --max-time 3 http://127.0.0.1:43110/health >/dev/null 2>&1; then
-    echo "OhMyGame ready. Open private port 43120 in Codespaces."
+  if curl -fsS --max-time 3 http://127.0.0.1:43120/ >/dev/null 2>&1 && [[ "$(curl -sS --max-time 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:43110/health)" =~ ^(200|401)$ ]]; then
+    echo "OhMyGame renderer reachable and daemon responding. Open private port 43120; authenticated functionality still requires verification."
     exit 0
   fi
   if ! kill -0 "$(cat "$pidfile")" 2>/dev/null; then
