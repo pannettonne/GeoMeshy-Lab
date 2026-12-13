@@ -20,7 +20,7 @@
     },
     "43120": {
       "label": "OhMyGame Studio",
-      "onAutoForward": "notify"
+      "onAutoForward": "openBrowserOnce"
     }
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
@@ -28,5 +28,6 @@
     "vscode": {
       "extensions": []
     }
-  }
+  },
+  "postStartCommand": "bash .devcontainer/autostart-studio.sh"
 }
