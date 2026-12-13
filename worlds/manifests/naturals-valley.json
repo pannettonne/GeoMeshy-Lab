@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "naturals-valley",
+  "title": "Travelling inside the body",
+  "seed": 19,
+  "radius": 29,
+  "stages": [
+    {
+      "id": "heart",
+      "title": "Heart",
+      "x": -10,
+      "z": 13
+    },
+    {
+      "id": "lungs",
+      "title": "Lungs",
+      "x": 10,
+      "z": 7
+    },
+    {
+      "id": "brain",
+      "title": "Brain",
+      "x": -10,
+      "z": -1
+    },
+    {
+      "id": "digestion",
+      "title": "Digestion",
+      "x": 10,
+      "z": -9
+    },
+    {
+      "id": "final",
+      "title": "Final challenge",
+      "x": -7,
+      "z": -18
+    }
+  ]
+}
