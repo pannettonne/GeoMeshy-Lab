@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/geomeshy.yml'
+      - 'viewer/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,23 +12,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Fetch upstream public source
+      - uses: actions/checkout@v4
+      - name: Fetch tested upstream revision
         run: |
-          git clone --depth 1 https://github.com/LucasLuchetta/GeoMeshy.git upstream
-          git -C upstream rev-parse HEAD
-      - name: Install stable Rust
-        run: rustup toolchain install stable --profile minimal
-      - name: Build island
+          git clone https://github.com/LucasLuchetta/GeoMeshy.git upstream
+          git -C upstream checkout 4a89316fbc9710dec71f8b72186e88f4c46d797c
+      - run: rustup toolchain install stable --profile minimal
+      - name: Generate island
         working-directory: upstream
         run: |
           mkdir -p "$GITHUB_WORKSPACE/output"
-          git rev-parse HEAD > "$GITHUB_WORKSPACE/output/upstream-commit.txt"
           cargo +stable build --release --locked -p geomeshy-cli --bin geomeshy
-          time target/release/geomeshy build examples/island/island.rhai --out "$GITHUB_WORKSPACE/output"
-          du -ah "$GITHUB_WORKSPACE/output" | sort -h
-      - name: Upload models and previews
-        uses: actions/upload-artifact@v4
+          target/release/geomeshy build examples/island/island.rhai --out "$GITHUB_WORKSPACE/output"
+      - name: Prepare web viewer
+        run: |
+          mkdir -p site
+          cp viewer/index.html output/island.png output/island.glb site/
+          npx --yes @gltf-transform/cli@4.2.1 optimize output/island.glb site/optimized.glb --compress meshopt --texture-compress false && mv site/optimized.glb site/island.glb || rm -f site/optimized.glb
+          du -h site/*
+      - uses: actions/upload-artifact@v4
         with:
-          name: geomeshy-island
-          path: output/
-          if-no-files-found: error
+          name: mobile-viewer
+          path: site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish viewer
+        id: deployment
+        uses: actions/deploy-pages@v4
