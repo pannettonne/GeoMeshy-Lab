@@ -5,6 +5,7 @@ on:
       - '.github/workflows/world-factory.yml'
       - 'worlds/manifests/**'
       - 'tools/generate-world.py'
+      - 'tools/package-craft-assets.sh'
       - 'tests/world-generator-test.py'
       - 'tests/discovery-route-browser.mjs'
       - 'viewer/discovery-route.html'
@@ -41,6 +42,7 @@ jobs:
       - name: Prepare interactive preview
         run: |
           mkdir -p preview
+          bash tools/package-craft-assets.sh preview
           cp viewer/discovery-route.html worlds/manifests/naturals-valley.json /tmp/world-output/naturals-valley.glb preview/
           npm install --no-save playwright@1.55.0
           npx playwright install --with-deps chromium
